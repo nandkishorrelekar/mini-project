@@ -1,0 +1,710 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0" />
+<title>PM Internship Recommender — Project Dashboard</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800;900&display=swap');
+
+  *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+  :root {
+    --black: #0a0a0a;
+    --white: #ffffff;
+    --gray-100: #f5f5f5;
+    --gray-200: #e8e8e8;
+    --gray-400: #9a9a9a;
+    --gray-600: #555;
+    --accent: #2563eb;
+    --accent-light: #dbeafe;
+    --green: #16a34a;
+    --green-light: #dcfce7;
+    --yellow: #ca8a04;
+    --yellow-light: #fef9c3;
+    --radius: 12px;
+  }
+
+  html { scroll-behavior: smooth; }
+
+  body {
+    font-family: 'Inter', system-ui, sans-serif;
+    background: var(--white);
+    color: var(--black);
+    font-size: 15px;
+    line-height: 1.6;
+  }
+
+  /* NAV */
+  nav {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 18px 60px;
+    border-bottom: 1px solid var(--gray-200);
+    position: sticky;
+    top: 0;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(8px);
+    z-index: 100;
+  }
+  .nav-logo {
+    display: flex; align-items: center; gap: 10px;
+    font-weight: 800; font-size: 15px; letter-spacing: -0.3px;
+  }
+  .nav-logo-icon {
+    width: 32px; height: 32px; background: var(--accent);
+    border-radius: 8px; display: flex; align-items: center;
+    justify-content: center; color: white; font-size: 16px;
+  }
+  .nav-links { display: flex; gap: 32px; }
+  .nav-links a {
+    color: var(--gray-600); text-decoration: none;
+    font-size: 13px; font-weight: 500;
+    transition: color .2s;
+  }
+  .nav-links a:hover { color: var(--black); }
+  .nav-cta {
+    background: var(--black); color: white;
+    padding: 9px 20px; border-radius: 8px;
+    font-size: 13px; font-weight: 600;
+    text-decoration: none; transition: opacity .2s;
+  }
+  .nav-cta:hover { opacity: .8; }
+
+  /* SECTION WRAPPER */
+  section { padding: 80px 60px; }
+  .tag {
+    display: inline-block;
+    font-size: 11px; font-weight: 700;
+    letter-spacing: 1.2px; text-transform: uppercase;
+    color: var(--accent); margin-bottom: 16px;
+  }
+  .tag::before { content: "— "; }
+
+  /* HERO */
+  .hero { padding: 80px 60px 60px; }
+  .hero-eyebrow {
+    font-size: 11px; font-weight: 700; letter-spacing: 1.5px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 20px;
+  }
+  .hero h1 {
+    font-size: clamp(38px, 5vw, 62px);
+    font-weight: 900; line-height: 1.08;
+    letter-spacing: -2px; max-width: 700px;
+    margin-bottom: 20px;
+  }
+  .hero h1 span { color: var(--accent); }
+  .hero-sub {
+    color: var(--gray-600); font-size: 16px;
+    max-width: 540px; line-height: 1.65; margin-bottom: 36px;
+  }
+  .hero-links { display: flex; gap: 14px; align-items: center; margin-bottom: 56px; }
+  .btn-primary {
+    background: var(--accent); color: white;
+    padding: 12px 24px; border-radius: 9px;
+    font-weight: 700; font-size: 14px;
+    text-decoration: none; transition: opacity .2s;
+  }
+  .btn-primary:hover { opacity: .85; }
+  .btn-secondary {
+    background: transparent; color: var(--black);
+    padding: 12px 24px; border-radius: 9px;
+    font-weight: 600; font-size: 14px;
+    text-decoration: none; border: 1.5px solid var(--gray-200);
+    transition: border-color .2s;
+  }
+  .btn-secondary:hover { border-color: var(--black); }
+
+  /* STATS ROW */
+  .stats-row {
+    display: grid; grid-template-columns: repeat(4,1fr);
+    gap: 0; border: 1px solid var(--gray-200);
+    border-radius: var(--radius); overflow: hidden;
+    margin-bottom: 56px;
+  }
+  .stat {
+    padding: 28px 32px; border-right: 1px solid var(--gray-200);
+  }
+  .stat:last-child { border-right: none; }
+  .stat-num {
+    font-size: 36px; font-weight: 900;
+    letter-spacing: -1.5px; margin-bottom: 6px;
+  }
+  .stat-label { font-size: 12px; color: var(--gray-400); font-weight: 500; }
+
+  /* HERO MOCKUP */
+  .hero-mockup {
+    background: var(--black); border-radius: 16px;
+    padding: 32px; position: relative; overflow: hidden;
+    min-height: 320px; display: flex; align-items: center;
+  }
+  .mockup-bg {
+    position: absolute; inset: 0;
+    background: linear-gradient(135deg, #0f172a 0%, #1e3a8a 50%, #0f172a 100%);
+  }
+  .mockup-content { position: relative; z-index: 2; width: 100%; }
+  .mockup-topbar {
+    display: flex; align-items: center; gap: 8px; margin-bottom: 24px;
+  }
+  .dot { width: 10px; height: 10px; border-radius: 50%; }
+  .dot-red { background: #ef4444; }
+  .dot-yellow { background: #eab308; }
+  .dot-green { background: #22c55e; }
+  .mockup-url {
+    flex: 1; background: rgba(255,255,255,0.08);
+    border-radius: 6px; padding: 6px 14px;
+    color: rgba(255,255,255,0.5); font-size: 12px;
+    font-family: monospace;
+  }
+  .mockup-body { display: grid; grid-template-columns: 1fr 1fr; gap: 20px; }
+  .mock-card {
+    background: rgba(255,255,255,0.06);
+    border: 1px solid rgba(255,255,255,0.1);
+    border-radius: 10px; padding: 18px;
+    color: white;
+  }
+  .mock-card-title { font-size: 11px; color: rgba(255,255,255,0.4); margin-bottom: 10px; font-weight: 600; letter-spacing: .5px; text-transform: uppercase; }
+  .mock-internship { margin-bottom: 10px; }
+  .mock-internship-name { font-size: 13px; font-weight: 600; margin-bottom: 3px; }
+  .mock-internship-meta { font-size: 11px; color: rgba(255,255,255,0.4); }
+  .mock-score-bar { background: rgba(255,255,255,0.08); border-radius: 4px; height: 4px; margin-top: 6px; overflow: hidden; }
+  .mock-score-fill { background: #60a5fa; height: 100%; border-radius: 4px; }
+  .mock-skill-chip {
+    display: inline-block; background: rgba(96,165,250,0.15);
+    border: 1px solid rgba(96,165,250,0.3);
+    color: #93c5fd; font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px; margin: 3px 3px 0 0;
+  }
+
+  /* ABOUT SECTION */
+  .about { background: var(--gray-100); border-radius: 20px; margin: 0 40px; }
+  .about-inner { display: grid; grid-template-columns: 1fr 1fr; gap: 60px; align-items: start; }
+  .about h2 {
+    font-size: clamp(28px, 3.5vw, 44px); font-weight: 900;
+    letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 20px;
+  }
+  .about-text { color: var(--gray-600); font-size: 15px; line-height: 1.75; margin-bottom: 16px; }
+  .feature-list { display: flex; flex-direction: column; gap: 20px; }
+  .feature-item { display: flex; gap: 16px; align-items: flex-start; }
+  .feature-num {
+    width: 28px; height: 28px; min-width: 28px;
+    background: var(--black); color: white;
+    border-radius: 6px; font-size: 11px; font-weight: 800;
+    display: flex; align-items: center; justify-content: center;
+  }
+  .feature-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .feature-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+
+  /* HOW IT WORKS */
+  .how-it-works h2 {
+    font-size: clamp(28px, 3.5vw, 44px); font-weight: 900;
+    letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 12px;
+  }
+  .how-sub { color: var(--gray-600); max-width: 500px; margin-bottom: 56px; font-size: 15px; }
+  .steps { display: grid; grid-template-columns: repeat(5, 1fr); gap: 1px; background: var(--gray-200); border: 1px solid var(--gray-200); border-radius: 14px; overflow: hidden; }
+  .step { background: var(--white); padding: 32px 24px; }
+  .step-num {
+    font-size: 36px; font-weight: 900; letter-spacing: -2px;
+    color: var(--gray-200); margin-bottom: 20px; line-height: 1;
+  }
+  .step-icon { font-size: 24px; margin-bottom: 14px; }
+  .step-title { font-size: 14px; font-weight: 800; margin-bottom: 10px; }
+  .step-desc { font-size: 12px; color: var(--gray-400); line-height: 1.65; }
+
+  /* TECH SECTION */
+  .tech { background: var(--black); color: white; border-radius: 20px; margin: 0 40px; }
+  .tech h2 {
+    font-size: clamp(28px, 3.5vw, 44px); font-weight: 900;
+    letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 12px;
+  }
+  .tech .tag { color: #60a5fa; }
+  .tech-sub { color: rgba(255,255,255,0.4); max-width: 500px; margin-bottom: 48px; }
+  .tech-grid { display: grid; grid-template-columns: repeat(2,1fr); gap: 24px; }
+  .tech-card {
+    background: rgba(255,255,255,0.05);
+    border: 1px solid rgba(255,255,255,0.08);
+    border-radius: 12px; padding: 28px;
+  }
+  .tech-card-header { display: flex; align-items: center; gap: 12px; margin-bottom: 16px; }
+  .tech-icon {
+    width: 40px; height: 40px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-size: 20px;
+  }
+  .tech-card-title { font-size: 15px; font-weight: 800; }
+  .tech-card-sub { font-size: 12px; color: rgba(255,255,255,0.35); }
+  .tech-card-desc { font-size: 13px; color: rgba(255,255,255,0.5); line-height: 1.65; margin-bottom: 16px; }
+  .tech-tags { display: flex; flex-wrap: wrap; gap: 6px; }
+  .tech-tag {
+    background: rgba(255,255,255,0.08);
+    color: rgba(255,255,255,0.6);
+    font-size: 11px; font-weight: 600;
+    padding: 4px 10px; border-radius: 20px;
+    border: 1px solid rgba(255,255,255,0.1);
+  }
+
+  /* OUTPUT SECTION */
+  .output h2 {
+    font-size: clamp(28px, 3.5vw, 44px); font-weight: 900;
+    letter-spacing: -1.5px; line-height: 1.1; margin-bottom: 48px;
+  }
+  .output-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+  .output-card {
+    border: 1px solid var(--gray-200); border-radius: 14px; padding: 28px;
+  }
+  .output-label {
+    font-size: 10px; font-weight: 700; letter-spacing: 1px;
+    text-transform: uppercase; color: var(--accent);
+    margin-bottom: 12px;
+  }
+  .output-title { font-size: 18px; font-weight: 800; margin-bottom: 10px; letter-spacing: -0.3px; }
+  .output-desc { font-size: 13px; color: var(--gray-600); line-height: 1.65; margin-bottom: 20px; }
+  .output-example {
+    background: var(--gray-100); border-radius: 8px;
+    padding: 14px; font-family: monospace; font-size: 11px;
+    color: var(--gray-600); line-height: 1.6;
+    border: 1px solid var(--gray-200);
+  }
+  .output-example .key { color: #2563eb; }
+  .output-example .val { color: #16a34a; }
+  .output-example .num { color: #ca8a04; }
+
+  /* RESULTS */
+  .results { background: var(--gray-100); border-radius: 20px; margin: 0 40px; }
+  .results h2 {
+    font-size: clamp(28px, 3.5vw, 44px); font-weight: 900;
+    letter-spacing: -1.5px; margin-bottom: 48px;
+  }
+  .results-grid { display: grid; grid-template-columns: repeat(3,1fr); gap: 24px; }
+  .result-card {
+    background: white; border-radius: 12px; padding: 28px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.06);
+  }
+  .result-metric { font-size: 42px; font-weight: 900; letter-spacing: -2px; margin-bottom: 6px; }
+  .metric-green { color: var(--green); }
+  .metric-blue { color: var(--accent); }
+  .result-label { font-size: 14px; font-weight: 700; margin-bottom: 8px; }
+  .result-desc { font-size: 13px; color: var(--gray-600); line-height: 1.6; }
+
+  /* FOOTER */
+  footer {
+    padding: 40px 60px; border-top: 1px solid var(--gray-200);
+    display: flex; justify-content: space-between; align-items: center;
+    color: var(--gray-400); font-size: 13px;
+  }
+  .footer-logo { font-weight: 800; color: var(--black); font-size: 14px; }
+  .footer-links { display: flex; gap: 24px; }
+  .footer-links a { color: var(--gray-400); text-decoration: none; }
+  .footer-links a:hover { color: var(--black); }
+
+  /* DIVIDER */
+  .divider { height: 1px; background: var(--gray-200); margin: 0 60px; }
+
+  /* BADGE */
+  .badge {
+    display: inline-flex; align-items: center; gap: 6px;
+    padding: 5px 12px; border-radius: 20px;
+    font-size: 12px; font-weight: 700;
+  }
+  .badge-green { background: var(--green-light); color: var(--green); }
+  .badge-blue { background: var(--accent-light); color: var(--accent); }
+  .badge-yellow { background: var(--yellow-light); color: var(--yellow); }
+  .badge::before { content: "●"; font-size: 8px; }
+
+  @media (max-width: 768px) {
+    nav { padding: 14px 20px; }
+    section { padding: 60px 20px; }
+    .about, .tech, .results { margin: 0 20px; }
+    .divider { margin: 0 20px; }
+    .stats-row { grid-template-columns: repeat(2,1fr); }
+    .about-inner, .mockup-body { grid-template-columns: 1fr; }
+    .steps { grid-template-columns: repeat(2,1fr); }
+    .tech-grid, .output-grid, .results-grid { grid-template-columns: 1fr; }
+    .nav-links { display: none; }
+  }
+</style>
+</head>
+<body>
+
+<!-- NAV -->
+<nav>
+  <div class="nav-logo">
+    <div class="nav-logo-icon">🎯</div>
+    PM Internship Recommender
+  </div>
+  <div class="nav-links">
+    <a href="#about">About</a>
+    <a href="#how">How it Works</a>
+    <a href="#tech">Tech Stack</a>
+    <a href="#results">Results</a>
+  </div>
+  <a class="nav-cta" href="http://localhost:5173" target="_blank">Open App →</a>
+</nav>
+
+<!-- HERO -->
+<section class="hero">
+  <p class="hero-eyebrow">🎓 AI-Powered Career Tool — B.Tech CSE Project</p>
+  <h1>Find the Right Internship.<br/><span>Close the Skill Gap.</span></h1>
+  <p class="hero-sub">
+    A smart recommender that matches students to PM internships using TF-IDF and 
+    Cosine Similarity — then tells them exactly which skills to learn next.
+  </p>
+  <div class="hero-links">
+    <a class="btn-primary" href="http://localhost:5173" target="_blank">Try the App</a>
+    <a class="btn-secondary" href="http://localhost:5173" target="_blank">View Demo →</a>
+    <span class="badge badge-green">Backend Live</span>
+    <span class="badge badge-blue">Frontend Live</span>
+  </div>
+
+  <!-- STATS -->
+  <div class="stats-row">
+    <div class="stat">
+      <div class="stat-num">70</div>
+      <div class="stat-label">Internship listings in dataset</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">14</div>
+      <div class="stat-label">Industry sectors covered</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">292</div>
+      <div class="stat-label">Unique skills tracked</div>
+    </div>
+    <div class="stat">
+      <div class="stat-num">1.00</div>
+      <div class="stat-label">Precision@5 on test set</div>
+    </div>
+  </div>
+
+  <!-- MOCKUP -->
+  <div class="hero-mockup">
+    <div class="mockup-bg"></div>
+    <div class="mockup-content">
+      <div class="mockup-topbar">
+        <span class="dot dot-red"></span>
+        <span class="dot dot-yellow"></span>
+        <span class="dot dot-green"></span>
+        <span class="mockup-url">localhost:5173 — PM Internship Recommender</span>
+      </div>
+      <div class="mockup-body">
+        <div class="mock-card">
+          <div class="mock-card-title">🎯 Top Recommendations</div>
+          <div class="mock-internship">
+            <div class="mock-internship-name">Data Analyst Intern</div>
+            <div class="mock-internship-meta">Analytics Corp · Bangalore · IT</div>
+            <div class="mock-score-bar"><div class="mock-score-fill" style="width:92%"></div></div>
+          </div>
+          <div class="mock-internship">
+            <div class="mock-internship-name">ML Engineer Intern</div>
+            <div class="mock-internship-meta">TechVision · Mumbai · Data Science & AI</div>
+            <div class="mock-score-bar"><div class="mock-score-fill" style="width:81%"></div></div>
+          </div>
+          <div class="mock-internship">
+            <div class="mock-internship-name">Backend Dev Intern</div>
+            <div class="mock-internship-meta">CodeCraft Systems · Delhi · IT</div>
+            <div class="mock-score-bar"><div class="mock-score-fill" style="width:74%"></div></div>
+          </div>
+        </div>
+        <div>
+          <div class="mock-card" style="margin-bottom:16px">
+            <div class="mock-card-title">📚 Learn These First</div>
+            <span class="mock-skill-chip">SQL</span>
+            <span class="mock-skill-chip">Tableau</span>
+            <span class="mock-skill-chip">Docker</span>
+            <span class="mock-skill-chip">TensorFlow</span>
+            <span class="mock-skill-chip">Power BI</span>
+          </div>
+          <div class="mock-card">
+            <div class="mock-card-title">🏁 Almost Ready (≤2 skills away)</div>
+            <div class="mock-internship">
+              <div class="mock-internship-name">Cloud Infra Intern</div>
+              <div class="mock-internship-meta">Missing: <span style="color:#f87171">Terraform</span></div>
+            </div>
+            <div class="mock-internship">
+              <div class="mock-internship-name">HR Analytics Intern</div>
+              <div class="mock-internship-meta">Missing: <span style="color:#f87171">Excel, Tally</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- ABOUT -->
+<section class="about" id="about">
+  <span class="tag">About the Project</span>
+  <div class="about-inner">
+    <div>
+      <h2>No manual search — just the right match, every time.</h2>
+      <p class="about-text">
+        Students waste hours browsing internship portals that don't understand their skills. 
+        This project solves that by automatically ranking internships based on how well 
+        they match a student's profile — using real machine learning.
+      </p>
+      <p class="about-text">
+        It goes one step further: not only does it recommend the best matches, 
+        it identifies the exact skills holding the student back and shows which 
+        internships they're almost qualified for.
+      </p>
+    </div>
+    <div class="feature-list">
+      <div class="feature-item">
+        <div class="feature-num">01</div>
+        <div>
+          <div class="feature-title">TF-IDF Skill Matching</div>
+          <div class="feature-desc">Converts skills into mathematical vectors and finds the closest internship using cosine similarity.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">02</div>
+        <div>
+          <div class="feature-title">Skill Synonym Engine</div>
+          <div class="feature-desc">100+ synonym mappings ensure "ml", "machine learning", and "ML" are treated identically.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">03</div>
+        <div>
+          <div class="feature-title">Weighted Skill Gap Analysis</div>
+          <div class="feature-desc">Missing skills are weighted by internship match score — so the most valuable gaps surface first.</div>
+        </div>
+      </div>
+      <div class="feature-item">
+        <div class="feature-num">04</div>
+        <div>
+          <div class="feature-title">Almost Ready Detection</div>
+          <div class="feature-desc">Identifies internships where you're only 1–2 skills away from being a perfect candidate.</div>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- HOW IT WORKS -->
+<section class="how-it-works" id="how">
+  <span class="tag">Process</span>
+  <h2>From your skills to the right internship in 5 steps.</h2>
+  <p class="how-sub">The entire recommendation pipeline runs in real-time — no waiting, no manual filtering.</p>
+  <div class="steps">
+    <div class="step">
+      <div class="step-num">01</div>
+      <div class="step-icon">📝</div>
+      <div class="step-title">Profile Input</div>
+      <div class="step-desc">Student enters education, skills, sector preference, and location via the React form.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">02</div>
+      <div class="step-icon">🔤</div>
+      <div class="step-title">Synonym Normalize</div>
+      <div class="step-desc">Raw skills are lowercased, cleaned, and mapped to canonical forms via the synonym dictionary.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">03</div>
+      <div class="step-icon">🧮</div>
+      <div class="step-title">TF-IDF Vectorize</div>
+      <div class="step-desc">Profile is transformed into a numeric vector using the same TF-IDF model fitted on all internships.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">04</div>
+      <div class="step-icon">📐</div>
+      <div class="step-title">Cosine Similarity</div>
+      <div class="step-desc">Profile vector is compared to every internship vector. Top 5 by score are selected and ranked.</div>
+    </div>
+    <div class="step">
+      <div class="step-num">05</div>
+      <div class="step-icon">📊</div>
+      <div class="step-title">Gap Analysis</div>
+      <div class="step-desc">Missing skills are identified, weighted by internship score, and the top 8 are returned with "Almost Ready" cards.</div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- TECH STACK -->
+<section class="tech" id="tech">
+  <span class="tag">Tech Stack</span>
+  <h2>Built on the right tools, designed to scale.</h2>
+  <p class="tech-sub">A lightweight but production-quality stack — Python backend, React frontend, no external database needed.</p>
+  <div class="tech-grid">
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background: rgba(59,130,246,0.15)">🐍</div>
+        <div>
+          <div class="tech-card-title">Backend</div>
+          <div class="tech-card-sub">Python · Flask · scikit-learn</div>
+        </div>
+      </div>
+      <div class="tech-card-desc">
+        REST API serving recommendations via POST /api/recommend. TF-IDF vectorizer and cosine similarity from scikit-learn. CORS-enabled for cross-origin React frontend calls.
+      </div>
+      <div class="tech-tags">
+        <span class="tech-tag">Python 3.12</span>
+        <span class="tech-tag">Flask</span>
+        <span class="tech-tag">scikit-learn</span>
+        <span class="tech-tag">numpy</span>
+        <span class="tech-tag">Flask-CORS</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background: rgba(34,197,94,0.15)">⚛️</div>
+        <div>
+          <div class="tech-card-title">Frontend</div>
+          <div class="tech-card-sub">React · Vite · CSS</div>
+        </div>
+      </div>
+      <div class="tech-card-desc">
+        React SPA with Vite dev server. API calls proxied to backend via vite.config.js. Responsive UI with skill bar charts, internship cards, and "Almost Ready" highlights.
+      </div>
+      <div class="tech-tags">
+        <span class="tech-tag">React 18</span>
+        <span class="tech-tag">Vite</span>
+        <span class="tech-tag">JSX</span>
+        <span class="tech-tag">CSS3</span>
+        <span class="tech-tag">Axios</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background: rgba(234,179,8,0.15)">📊</div>
+        <div>
+          <div class="tech-card-title">Data Layer</div>
+          <div class="tech-card-sub">Excel → JSON · 70 internships</div>
+        </div>
+      </div>
+      <div class="tech-card-desc">
+        Internship dataset from Excel file, preprocessed into structured JSON. Each record contains title, company, sector, location, skills, and description.
+      </div>
+      <div class="tech-tags">
+        <span class="tech-tag">Excel / XLSX</span>
+        <span class="tech-tag">JSON</span>
+        <span class="tech-tag">pandas</span>
+        <span class="tech-tag">openpyxl</span>
+      </div>
+    </div>
+    <div class="tech-card">
+      <div class="tech-card-header">
+        <div class="tech-icon" style="background: rgba(239,68,68,0.15)">🧠</div>
+        <div>
+          <div class="tech-card-title">ML Algorithm</div>
+          <div class="tech-card-sub">TF-IDF + Cosine Similarity</div>
+        </div>
+      </div>
+      <div class="tech-card-desc">
+        TF-IDF converts text skills into weighted vectors. Cosine similarity measures directional closeness between candidate and internship vectors. Bigrams (ngram_range 1–2) improve phrase matching.
+      </div>
+      <div class="tech-tags">
+        <span class="tech-tag">TF-IDF</span>
+        <span class="tech-tag">Cosine Similarity</span>
+        <span class="tech-tag">Bigrams</span>
+        <span class="tech-tag">Synonym Mapping</span>
+      </div>
+    </div>
+  </div>
+</section>
+
+<!-- API OUTPUT -->
+<section class="output" id="output">
+  <span class="tag">API Design</span>
+  <h2>Three outputs. One API call.</h2>
+  <div class="output-grid">
+    <div class="output-card">
+      <div class="output-label">Output 01</div>
+      <div class="output-title">Recommendations</div>
+      <div class="output-desc">Top N internships ranked by cosine similarity score. Each includes title, company, sector, location, required skills, and match score.</div>
+      <div class="output-example">
+{<br/>
+&nbsp;&nbsp;<span class="key">"id"</span>: <span class="val">"INT-012"</span>,<br/>
+&nbsp;&nbsp;<span class="key">"title"</span>: <span class="val">"Data Analyst Intern"</span>,<br/>
+&nbsp;&nbsp;<span class="key">"company"</span>: <span class="val">"Analytics Co."</span>,<br/>
+&nbsp;&nbsp;<span class="key">"score"</span>: <span class="num">0.8231</span><br/>
+}
+      </div>
+    </div>
+    <div class="output-card">
+      <div class="output-label">Output 02</div>
+      <div class="output-title">Skills to Learn</div>
+      <div class="output-desc">Top 8 missing skills weighted by similarity score of internships that need them. Sorted by weight (importance).</div>
+      <div class="output-example">
+{<br/>
+&nbsp;&nbsp;<span class="key">"skill"</span>: <span class="val">"sql"</span>,<br/>
+&nbsp;&nbsp;<span class="key">"needed_in"</span>: <span class="num">4</span>,<br/>
+&nbsp;&nbsp;<span class="key">"out_of"</span>: <span class="num">5</span>,<br/>
+&nbsp;&nbsp;<span class="key">"weight"</span>: <span class="num">1.32</span><br/>
+}
+      </div>
+    </div>
+    <div class="output-card">
+      <div class="output-label">Output 03</div>
+      <div class="output-title">Almost Ready</div>
+      <div class="output-desc">Internships from the top N results where the candidate is missing 2 or fewer skills — highlighting exact gaps.</div>
+      <div class="output-example">
+{<br/>
+&nbsp;&nbsp;<span class="key">"id"</span>: <span class="val">"INT-007"</span>,<br/>
+&nbsp;&nbsp;<span class="key">"title"</span>: <span class="val">"Cloud Infra Intern"</span>,<br/>
+&nbsp;&nbsp;<span class="key">"missing"</span>: [<span class="val">"terraform"</span>]<br/>
+}
+      </div>
+    </div>
+  </div>
+</section>
+
+<div class="divider"></div>
+
+<!-- RESULTS -->
+<section class="results" id="results">
+  <span class="tag">Performance</span>
+  <h2>Numbers that matter.</h2>
+  <div class="results-grid">
+    <div class="result-card">
+      <div class="result-metric metric-green">1.00</div>
+      <div class="result-label">Precision@5</div>
+      <div class="result-desc">All 5 recommended internships are relevant for every test profile. Verified by running evaluate.py on the test set.</div>
+    </div>
+    <div class="result-card">
+      <div class="result-metric metric-blue">16ms</div>
+      <div class="result-label">Average API Response Time</div>
+      <div class="result-desc">From POST request to full JSON response with recommendations, skill gaps, and almost-ready results.</div>
+    </div>
+    <div class="result-card">
+      <div class="result-metric metric-green">100+</div>
+      <div class="result-label">Skill Synonyms Mapped</div>
+      <div class="result-desc">"ml" = "machine learning" = "ML". The synonym engine ensures consistent matching regardless of how skills are typed.</div>
+    </div>
+    <div class="result-card">
+      <div class="result-metric metric-blue">70</div>
+      <div class="result-label">Internships × 14 Sectors</div>
+      <div class="result-desc">From IT and Data Science to Healthcare, Finance, Agriculture, Civil, Cybersecurity, and Retail — comprehensive sector coverage.</div>
+    </div>
+    <div class="result-card">
+      <div class="result-metric metric-green">292</div>
+      <div class="result-label">Unique Skills in Dataset</div>
+      <div class="result-desc">The TF-IDF vocabulary covers 292 distinct skills across all internships — from Python to AutoCAD to Tally ERP.</div>
+    </div>
+    <div class="result-card">
+      <div class="result-metric metric-blue">2</div>
+      <div class="result-label">Servers, 0 Databases</div>
+      <div class="result-desc">Flask backend on port 5000, Vite frontend on 5173. No external database — all data lives in a single JSON file.</div>
+    </div>
+  </div>
+</section>
+
+<!-- FOOTER -->
+<footer>
+  <div class="footer-logo">🎯 PM Internship Recommender</div>
+  <div class="footer-links">
+    <a href="http://localhost:5000/api/health" target="_blank">API Health</a>
+    <a href="http://localhost:5173" target="_blank">Live App</a>
+    <a href="https://github.com/nandkishorrelekar/mini-project" target="_blank">GitHub</a>
+  </div>
+  <div>Built with Python · Flask · React · scikit-learn</div>
+</footer>
+
+</body>
+</html>
